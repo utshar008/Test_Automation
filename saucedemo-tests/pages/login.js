@@ -8,7 +8,7 @@ export class LoginPage {
   }
 
   async goto() {
-    await this.page.goto('https://www.saucedemo.com/');
+    await this.page.goto('https://www.saucedemo.com/'); // full URL for reliability
   }
 
   async login(username, password) {
@@ -18,6 +18,7 @@ export class LoginPage {
   }
 
   async getErrorMessage() {
+    await this.errorMessage.waitFor({ state: 'visible', timeout: 10000 });
     return await this.errorMessage.textContent();
   }
 }

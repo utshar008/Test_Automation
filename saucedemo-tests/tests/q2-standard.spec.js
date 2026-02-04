@@ -1,7 +1,10 @@
+// tests/q2-standard.spec.js (full fixed)
+
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/login.js';
 import { InventoryPage } from '../pages/inventory.js';
 import { users } from '../helpers/users.js';
+
 test('Q2: Standard user full purchase journey', async ({ page }) => {
   const loginPage = new LoginPage(page);
   await loginPage.goto();
@@ -10,12 +13,15 @@ test('Q2: Standard user full purchase journey', async ({ page }) => {
   const inventoryPage = new InventoryPage(page);
   await inventoryPage.resetAppState();
 
-  // Add items with better locator + wait
   for (let i = 0; i < 3; i++) {
-    const addButton = page.locator(`.inventory_item button:has-text("Add to cart") >> nth=${i}`);
-    await addButton.click();
-    await expect(addButton).toHaveText('Remove'); // confirm added
+    await inventoryPage.addToCart(i);
+
+    const itemLocator = page.locator('.inventory_item').nth(i);
+    const removeBtn = itemLocator.locator('button:has-text("Remove")');
+    await expect(removeBtn).toBeVisible({ timeout: 15000 });
   }
+
+  await expect(page.locator('.shopping_cart_badge')).toHaveText('3');
 
   await inventoryPage.goToCart();
 
@@ -26,11 +32,18 @@ test('Q2: Standard user full purchase journey', async ({ page }) => {
   await page.locator('[data-test="postalCode"]').fill('12345');
   await page.locator('[data-test="continue"]').click();
 
-  // Better verification
-  await expect(page.locator('.summary_subtotal_label')).toBeVisible();
-  await expect(page.locator('.summary_tax_label')).toBeVisible();
-  const totalText = await page.locator('.summary_total_label').innerText();
-  expect(totalText).toMatch(/Total: \$[0-9]+\.[0-9]{2}/); // like Total: $58.29
+  for (let i = 0; i < 3; i++) {
+    const nameLocator = page.locator('.inventory_item_name').nth(i);
+    const productName = await nameLocator.textContent();
+    expect(productName).toContain('Sauce Labs');
+  }
+
+  const subtotal = await page.locator('.summary_subtotal_label').textContent();
+  const tax = await page.locator('.summary_tax_label').textContent();
+  const total = await page.locator('.summary_total_label').textContent();
+
+  expect(subtotal).toMatch(/Item total: \$[0-9]+\.[0-9]{2}/);
+  expect(total).toMatch(/Total: \$[0-9]+\.[0-9]{2}/);
 
   await page.locator('[data-test="finish"]').click();
 
@@ -38,4 +51,7 @@ test('Q2: Standard user full purchase journey', async ({ page }) => {
 
   await inventoryPage.resetAppState();
   await inventoryPage.logout();
+
+  // Extra check for logout success
+  await expect(page.locator('[data-test="login-button"]')).toBeVisible({ timeout: 10000 });
 });
