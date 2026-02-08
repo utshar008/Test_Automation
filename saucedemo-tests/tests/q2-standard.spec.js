@@ -1,11 +1,16 @@
-// tests/q2-standard.spec.js (full fixed)
-
 import { test, expect } from '@playwright/test';
+import { allure } from 'allure-playwright';
 import { LoginPage } from '../pages/login.js';
 import { InventoryPage } from '../pages/inventory.js';
 import { users } from '../helpers/users.js';
 
 test('Q2: Standard user full purchase journey', async ({ page }) => {
+  
+  // console.log('Starting test: Q2 - Standard user full purchase journey');
+  await allure.epic('Saucedemo Automation Tests');
+  await allure.feature('Purchase Journey');
+  await allure.story('Standard User - Add 3 Items, Checkout & Verify');
+
   const loginPage = new LoginPage(page);
   await loginPage.goto();
   await loginPage.login(users.standard.username, users.standard.password);
@@ -52,6 +57,6 @@ test('Q2: Standard user full purchase journey', async ({ page }) => {
   await inventoryPage.resetAppState();
   await inventoryPage.logout();
 
-  // Extra check for logout success
+  
   await expect(page.locator('[data-test="login-button"]')).toBeVisible({ timeout: 10000 });
 });

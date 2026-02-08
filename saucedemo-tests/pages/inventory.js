@@ -1,5 +1,3 @@
-// pages/inventory.js (expect মুছে দাও, logout-এ waitForSelector রাখো expect ছাড়া)
-
 export class InventoryPage {
   constructor(page) {
     this.page = page;
@@ -31,8 +29,6 @@ export class InventoryPage {
     await this.logoutLink.scrollIntoViewIfNeeded({ timeout: 10000 });
     await this.page.waitForTimeout(500);
     await this.logoutLink.click({ force: true, timeout: 10000 });
-
-    // expect ছাড়া চেক: login button visible হওয়া পর্যন্ত অপেক্ষা
     await this.page.locator('[data-test="login-button"]').waitFor({ state: 'visible', timeout: 30000 });
   }
 

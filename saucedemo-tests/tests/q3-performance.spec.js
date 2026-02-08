@@ -1,11 +1,15 @@
-// tests/q3-performance.spec.js (full fixed)
-
 import { test, expect } from '@playwright/test';
+import { allure } from 'allure-playwright';
 import { LoginPage } from '../pages/login.js';
 import { InventoryPage } from '../pages/inventory.js';
 import { users } from '../helpers/users.js';
 
 test('Q3: Performance glitch user purchase', async ({ page }) => {
+  
+  await allure.epic('Saucedemo Automation Tests');
+  await allure.feature('Purchase Journey');
+  await allure.story('Performance Glitch User - Sort Z to A & Single Item Checkout');
+
   test.slow();
 
   const loginPage = new LoginPage(page);
@@ -47,7 +51,5 @@ test('Q3: Performance glitch user purchase', async ({ page }) => {
 
   await inventoryPage.resetAppState();
   await inventoryPage.logout();
-
-  // Extra check for logout success
   await expect(page.locator('[data-test="login-button"]')).toBeVisible({ timeout: 10000 });
 });
